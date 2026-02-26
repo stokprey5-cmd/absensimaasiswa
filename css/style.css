@@ -1,0 +1,132 @@
+/* ===== GLOBAL ===== */
+body{
+  font-family:Arial, Helvetica, sans-serif;
+  background:#eef2f5;
+  margin:0;
+}
+
+/* ===== HEADER ===== */
+.header-polije{
+  width:100%;
+  background:#1f3c88;
+  color:white;
+  padding:15px 30px;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+
+.header-polije img{
+  width:185px;
+  height:auto;
+  object-fit:contain;
+}
+
+.header-polije h1{
+  margin:0;
+  font-size:22px;
+  letter-spacing:1px;
+}
+
+.header-polije p{
+  margin:2px 0;
+  font-size:14px;
+  opacity:0.9;
+}
+
+/* ===== CONTAINER ===== */
+.container{
+  display:flex;
+  justify-content:center;
+  padding:30px;
+}
+
+/* ===== CARD ===== */
+.card{
+  background:white;
+  padding:25px;
+  border-radius:10px;
+  width:420px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.card h2{
+  margin-top:0;
+  color:#1f3c88;
+}
+
+input,select,button{
+  width:100%;
+  padding:8px;
+  margin:6px 0;
+}
+
+button{
+  background:#2c3e50;
+  color:white;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+button:disabled{
+  background:gray;
+}
+
+/* ===== DASHBOARD ===== */
+.jadwal a{
+  display:block;
+  margin:6px 0;
+  padding:10px;
+  background:#2c3e50;
+  color:white;
+  text-decoration:none;
+  border-radius:6px;
+}
+
+.jadwal a:hover{
+  background:#1f3c88;
+}
+
+.logout{
+  margin-top:20px;
+  display:block;
+  text-align:center;
+  background:#c0392b;
+  color:white;
+  padding:10px;
+  border-radius:6px;
+  text-decoration:none;
+}
+
+/* ===== ABSENSI ===== */
+.video{
+  width:100%;
+  border-radius:8px;
+  margin-top:10px;
+}
+
+.error{color:red;font-weight:bold}
+.success{color:green;font-weight:bold}
+
+.history{
+  width:300px;
+  margin-left:20px;
+}
+
+.jadwalItem{
+  display:block;
+  margin:6px 0;
+  padding:10px;
+  background:#2c3e50;
+  color:white;
+  text-decoration:none;
+  border-radius:6px;
+  font-weight:500;
+  transition:.2s;
+}
+
+.jadwalItem:hover{
+  background:#1f3c88;
+}

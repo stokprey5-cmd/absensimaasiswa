@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="header-polije">
+  <img src="assets/logo-polije.png">
+  <div>
+    <h1>POLITEKNIK NEGERI JEMBER</h1>
+    <p>Kampus Bondowoso • Dashboard Mahasiswa</p>
+  </div>
+</header>
+
+<div class="container">
+<div class="card">
+
+<h2>Dashboard Mahasiswa</h2>
+
+<p><b>NIM:</b> <span id="nim"></span></p>
+<p><b>Jurusan:</b> <span id="jurusan"></span></p>
+<p><b>Prodi:</b> <span id="prodi"></span></p>
+
+<h3>Jadwal Kuliah</h3>
+<div id="jadwal"></div>
+
+<a href="logout.html" class="logout">Logout</a>
+
+</div>
+</div>
+
+<script>
+// ================= LOGIN CHECK =================
+const nim=localStorage.getItem("nim");
+if(!nim) location="index.html";
+
+// ================= DATA USER =================
+const prodiKode = localStorage.getItem("prodiKode");
+const prodiNama = localStorage.getItem("prodiNama");
+
+document.getElementById("nim").innerText=nim;
+document.getElementById("jurusan").innerText=localStorage.getItem("jurusan");
+document.getElementById("prodi").innerText=prodiNama;
+
+// ================= LOAD JADWAL =================
+const jadwalDiv=document.getElementById("jadwal");
+
+fetch("data/jadwal.json")
+.then(res=>{
+  if(!res.ok) throw "file tidak ada";
+  return res.json();
+})
+.then(db=>{
+
+  const jadwal=db[prodiKode];
+
+  if(!jadwal){
+    jadwalDiv.innerHTML="<p>Jadwal prodi ini belum tersedia</p>";
+    return;
+  }
+
+  jadwalDiv.innerHTML="";
+
+  Object.keys(jadwal).forEach(hari=>{
+    jadwalDiv.innerHTML+=`<h3>${hari}</h3>`;
+
+    jadwal[hari].forEach(mk=>{
+      jadwalDiv.innerHTML+=`
+      <a class="jadwalItem"
+      href="absen.html?mk=${encodeURIComponent(mk.mk)}&jam=${mk.jam}&hari=${hari}">
+      ${mk.jam} - ${mk.mk}
+      </a>`;
+    });
+
+  });
+
+})
+.catch(err=>{
+  jadwalDiv.innerHTML="<p>Gagal load jadwal.json</p>";
+  console.error(err);
+});
+</script>
+
+</body>
+</html>

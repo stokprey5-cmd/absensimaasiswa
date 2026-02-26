@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>POLITEKNIK NEGERI JEMBER</title>
+
+<style>
+/* ===== BODY ===== */
+body{
+  margin:0;
+  font-family:Segoe UI, Arial;
+  background:#eef2f7;
+}
+
+/* ===== HEADER ===== */
+.header{
+  background:#1f3c88;
+  color:white;
+}
+
+.header .wrap{
+  max-width:1500px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  gap:15px;
+  padding:15px 30px;
+}
+
+.header img{
+  width: 185px;
+  height: auto;
+  object-fit:contain;
+}
+
+.header h1{
+  margin:0;
+  font-size:22px;
+  letter-spacing:1px;
+}
+
+.header p{
+  margin:2;
+  font-size:14px;
+  opacity:0.9;
+}
+
+/* ===== LAYOUT ===== */
+.container{
+  max-width:1600px;
+  margin:30px auto;
+  display:flex;
+  gap:20px;
+  justify-content:center;
+}
+
+/* ===== CARD ===== */
+.card,.history{
+  background:white;
+  border-radius:14px;
+  padding:25px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.08);
+}
+
+.card{
+  width:420px;
+  text-align:center;
+}
+
+.history{
+  width:320px;
+}
+
+/* ===== TEXT ===== */
+h2{margin-top:0;color:#1f3c88}
+p{margin:6px 0}
+
+/* ===== VIDEO ===== */
+video{
+  width:100%;
+  border-radius:10px;
+  margin-top:12px;
+}
+
+/* ===== BUTTON ===== */
+button{
+  padding:12px;
+  width:100%;
+  margin-top:12px;
+  border:none;
+  border-radius:8px;
+  background:#1f3c88;
+  color:white;
+  font-size:15px;
+  cursor:pointer;
+  transition:.2s;
+}
+button:hover{background:#162d66}
+button:disabled{background:gray}
+
+/* ===== STATUS ===== */
+.error{color:#e74c3c;font-weight:bold}
+.success{color:#27ae60;font-weight:bold}
+
+hr{margin:12px 0;border:none;border-top:1px solid #eee}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="wrap">
+    <img src="assets/logo-polije.png">
+    <div>
+      <h1>POLITEKNIK NEGERI JEMBER</h1>
+      <p>Kampus Bondowoso • Absensi Mahasiswa</p>
+    </div>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="container">
+
+<!-- KARTU -->
+<div class="card">
+  <h2 id="mk">Mata Kuliah</h2>
+
+  <p>Hari Jadwal: <b id="hariJadwal"></b></p>
+  <p>Jam: <b id="jam"></b></p>
+  <p>Hari Sekarang: <b id="hariSekarang"></b></p>
+  <p>Waktu Sekarang: <b id="waktuSekarang"></b></p>
+  <p>Status Lokasi: <b id="statusLokasi">Mengecek...</b></p>
+
+  <video id="kamera" autoplay></video>
+
+  <div id="info"></div>
+  <button id="btnAbsen" onclick="absen()">Absen Sekarang</button>
+</div>
+
+<!-- HISTORY -->
+<div class="history">
+  <h3>📊 History Absensi</h3>
+  <div id="listHistory"></div>
+</div>
+
+</div>
+
+<script>
+// ================== KONFIG ==================
+const LOKASI_KAMPUS={
+  lat:-7.912862,
+  lng:113.829150,
+  radius:150
+};
+
+// ================== LOGIN ==================
+const nim=localStorage.getItem("nim");
+if(!nim) location="index.html";
+
+// ================== ELEMEN ==================
+const mkEl=document.getElementById("mk");
+const jamEl=document.getElementById("jam");
+const hariJadwalEl=document.getElementById("hariJadwal");
+const hariSekarangEl=document.getElementById("hariSekarang");
+const waktuSekarangEl=document.getElementById("waktuSekarang");
+const statusLokasi=document.getElementById("statusLokasi");
+const info=document.getElementById("info");
+const btn=document.getElementById("btnAbsen");
+const kamera=document.getElementById("kamera");
+const listHistory=document.getElementById("listHistory");
+
+// ================== PARAM ==================
+const params=new URLSearchParams(location.search);
+const mk=params.get("mk");
+const jam=params.get("jam");
+const hariJadwal=params.get("hari");
+
+if(mk) mkEl.innerText=mk;
+jamEl.innerText=jam;
+hariJadwalEl.innerText=hariJadwal;
+
+// ================== WAKTU ==================
+const hariMap=["MINGGU","SENIN","SELASA","RABU","KAMIS","JUMAT","SABTU"];
+const now=new Date();
+const hariSekarang=hariMap[now.getDay()];
+
+hariSekarangEl.innerText=hariSekarang;
+waktuSekarangEl.innerText=now.toLocaleTimeString();
+
+const keyAbsen="absen_"+nim+"_"+mk;
+
+// ================== VALIDASI SUDAH ABSEN ==================
+if(localStorage.getItem(keyAbsen)){
+  info.innerHTML="<p class='error'>❌ Kamu sudah absen</p>";
+  btn.disabled=true;
+}
+
+// ================== VALIDASI HARI ==================
+if(hariSekarang!==hariJadwal){
+  info.innerHTML="<p class='error'>❌ Hari tidak sesuai jadwal</p>";
+  btn.disabled=true;
+}
+
+// ================== VALIDASI JAM ==================
+function validasiJam(){
+  let jamMulai=jam.includes("-")?jam.split("-")[0]:jam;
+  let[j,m]=jamMulai.split(":").map(Number);
+
+  let mulai=new Date();
+  mulai.setHours(j,m,0,0);
+
+  let batas=new Date(mulai.getTime()+15*60000);
+
+  if(now<mulai||now>batas){
+    info.innerHTML="<p class='error'>❌ Di luar waktu absensi</p>";
+    btn.disabled=true;
+  }
+}
+validasiJam();
+
+// ================== KAMERA ==================
+let kameraAktif=false;
+
+navigator.mediaDevices.getUserMedia({video:true})
+.then(stream=>{
+  kamera.srcObject=stream;
+  kameraAktif=true;
+})
+.catch(err=>{
+  info.innerHTML="<p class='error'>❌ Kamera error: "+err.message+"</p>";
+  btn.disabled=true;
+});
+
+// ================== HITUNG JARAK ==================
+function hitungJarak(lat1,lon1,lat2,lon2){
+  const R=6371000;
+  const dLat=(lat2-lat1)*Math.PI/180;
+  const dLon=(lon2-lon1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2+
+  Math.cos(lat1*Math.PI/180)*
+  Math.cos(lat2*Math.PI/180)*
+  Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+// ================== LOKASI ==================
+let lokasiValid=false;
+
+navigator.geolocation.getCurrentPosition(pos=>{
+  const jarak=hitungJarak(
+    LOKASI_KAMPUS.lat,
+    LOKASI_KAMPUS.lng,
+    pos.coords.latitude,
+    pos.coords.longitude
+  );
+
+  if(jarak<=LOKASI_KAMPUS.radius){
+    lokasiValid=true;
+    statusLokasi.innerText="Di dalam area ("+Math.round(jarak)+" m)";
+  }else{
+    statusLokasi.innerText="Di luar area ("+Math.round(jarak)+" m)";
+    info.innerHTML="<p class='error'>❌ Kamu di luar lokasi kampus</p>";
+    btn.disabled=true;
+  }
+},err=>{
+  info.innerHTML="<p class='error'>❌ GPS error: "+err.message+"</p>";
+  btn.disabled=true;
+});
+
+// ================== ABSEN ==================
+function absen(){
+  if(!kameraAktif||!lokasiValid)return;
+
+  const data={
+    nim,mk,
+    hari:hariSekarang,
+    jam,
+    waktu:new Date().toLocaleString()
+  };
+
+  localStorage.setItem(keyAbsen,JSON.stringify(data));
+  info.innerHTML="<p class='success'>✅ Absensi berhasil</p>";
+  btn.disabled=true;
+  tampilHistory();
+}
+
+// ================== HISTORY ==================
+function tampilHistory(){
+  listHistory.innerHTML="";
+  for(let i=0;i<localStorage.length;i++){
+    let k=localStorage.key(i);
+    if(k.startsWith("absen_"+nim)){
+      let d=JSON.parse(localStorage.getItem(k));
+      listHistory.innerHTML+=`
+      <p>
+      <b>${d.mk}</b><br>
+      ${d.hari} ${d.jam}<br>
+      <small>${d.waktu}</small>
+      </p><hr>`;
+    }
+  }
+}
+tampilHistory();
+</script>
+
+</body>
+</html>

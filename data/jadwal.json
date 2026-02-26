@@ -1,0 +1,23 @@
+{
+  "TI":{
+    "SENIN":[
+      {"mk":"Algoritma","jam":"08:00"},
+      {"mk":"Basis Data","jam":"10:00"}
+    ],
+    "RABU":[
+      {"mk":"Pemrograman Web","jam":"13:00"},
+      {"mk":"Developer","jam":"15:00"}
+    ]
+  },
+
+  "BD":{
+    "SENIN":[
+      {"mk":"Workshop Mobile","jam":"07:00"},
+      {"mk":"MRBD","jam":"13:00"}
+    ],
+    "SELASA":[
+      {"mk":"MSDM","jam":"15:00"},
+      {"mk":"TECHNO","jam":"17:00"}
+    ]
+  }
+}

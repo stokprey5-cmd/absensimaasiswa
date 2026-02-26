@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Login Mahasiswa</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="header-polije">
+  <img src="assets/logo-polije.png">
+  <div>
+    <h1>POLITEKNIK NEGERI JEMBER</h1>
+    <p>Kampus Bondowoso • Sistem Absensi</p>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h2>Login Mahasiswa</h2>
+
+    <input type="text" id="nim" placeholder="NIM">
+
+    <select id="jurusan" onchange="updateProdi()">
+      <option value="">-- Pilih Jurusan --</option>
+      <option value="Bisnis">Bisnis</option>
+      <option value="Teknik">Teknik</option>
+    </select>
+
+    <select id="prodi">
+      <option value="">-- Pilih Prodi --</option>
+    </select>
+
+    <button onclick="login()">Masuk</button>
+  </div>
+</div>
+
+<script>
+function updateProdi(){
+  let jurusan=document.getElementById("jurusan").value;
+  let prodi=document.getElementById("prodi");
+
+  prodi.innerHTML="<option value=''>-- Pilih Prodi --</option>";
+
+  if(jurusan==="Bisnis"){
+    prodi.innerHTML+=`<option value="BD">Bisnis Digital</option>`;
+  }
+
+  if(jurusan==="Teknik"){
+    prodi.innerHTML+=`<option value="TI">Teknik Informatika</option>`;
+  }
+}
+
+function login(){
+
+  const nim=document.getElementById("nim").value;
+  const jurusan=document.getElementById("jurusan").value;
+  const prodiSelect=document.getElementById("prodi");
+  const prodiKode=prodiSelect.value;
+  const prodiNama=prodiSelect.options[prodiSelect.selectedIndex].text;
+
+  if(!nim || !jurusan || !prodiKode){
+    alert("Lengkapi data dulu");
+    return;
+  }
+
+  localStorage.setItem("nim",nim);
+  localStorage.setItem("jurusan",jurusan);
+  localStorage.setItem("prodiKode",prodiKode);
+  localStorage.setItem("prodiNama",prodiNama);
+
+  location="dashboard.html";
+}
+</script>
+
+</body>
+</html>
